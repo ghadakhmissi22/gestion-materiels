@@ -1,0 +1,180 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+enum MaterialStatus {
+  IN_SERVICE
+  IN_MAINTENANCE
+  OUT_OF_SERVICE
+  LOST
+}
+
+enum HistoryAction {
+  CREATED
+  UPDATED
+  ASSIGNED
+  MOVED
+  MAINTENANCE
+  REPAIR
+  RETIRED
+  DELETED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  histories History[]
+  assignedMaterials Material[] @relation("AssignedMaterials")
+}
+
+model Material {
+  id           String         @id @default(cuid())
+  name         String
+  category     String
+  serialNumber String?        @unique
+  status       MaterialStatus @default(IN_SERVICE)
+  location     String
+  responsible  String?
+  assignedToId String?
+  takenAt      DateTime?
+  barcodeValue String         @unique
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  histories   History[]
+  historyMats HistoryMat[]
+  assignedTo  User? @relation("AssignedMaterials", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([assignedToId])
+}
+
+model History {
+  id          String        @id @default(cuid())
+  materialId  String
+  actorId     String?
+  action      HistoryAction
+  note        String?
+  fromLocation String?
+  toLocation   String?
+  createdAt   DateTime      @default(now())
+
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  actor    User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([materialId])
+  @@index([actorId])
+}
+
+model Corge {
+  id           String        @id @default(cuid())
+  Nom_corge    String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  departements Departement[]
+}
+
+model Departement {
+  id        String     @id @default(cuid())
+  Nom_dep   String
+  id_corge  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  corge     Corge      @relation(fields: [id_corge], references: [id], onDelete: Cascade)
+  divisions Division[]
+
+  @@index([id_corge])
+}
+
+model Division {
+  id             String      @id @default(cuid())
+  Nom_div        String
+  id_departement String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  departement Departement @relation(fields: [id_departement], references: [id], onDelete: Cascade)
+  personnes   Personne[]
+
+  @@index([id_departement])
+}
+
+model Personne {
+  id          String   @id @default(cuid())
+  Nom         String
+  Prenom      String
+  Grade       String
+  fonction    String
+  id_division String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  division    Division     @relation(fields: [id_division], references: [id], onDelete: Cascade)
+  historyMats HistoryMat[]
+
+  @@index([id_division])
+}
+
+model CategorieMat {
+  id        String   @id @default(cuid())
+  Nom       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TypeMat {
+  id        String     @id @default(cuid())
+  Nom       String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  materiels Materiels[]
+}
+
+model HistoryMat {
+  id             String    @id @default(cuid())
+  id_personne    String
+  id_materiel    String
+  date_reception DateTime
+  date_retour    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  personne Personne @relation(fields: [id_personne], references: [id], onDelete: Cascade)
+  materiel Material @relation(fields: [id_materiel], references: [id], onDelete: Cascade)
+
+  @@index([id_personne])
+  @@index([id_materiel])
+}
+
+model Materiels {
+  id            String   @id @default(cuid())
+  Nom           String
+  Serial_Number String?  @unique
+  id_type       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  type TypeMat @relation(fields: [id_type], references: [id], onDelete: Cascade)
+
+  @@index([id_type])
+}

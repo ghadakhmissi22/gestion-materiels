@@ -1,0 +1,20 @@
+{
+  "name": "gestion-des-materiells",
+  "version": "1.0.0",
+  "description": "Cette application est une solution full‑stack moderne de **gestion de matériels**, conçue pour faciliter le **suivi**, l’**inventaire** et l’**exploitation** des équipements au sein d’une organisation (entreprise, établissement public, école, hôpital, etc.).",
+  "homepage": "https://github.com/oussemadhahri/projet-gestion-materiels#readme",
+  "bugs": {
+    "url": "https://github.com/oussemadhahri/projet-gestion-materiels/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oussemadhahri/projet-gestion-materiels.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
